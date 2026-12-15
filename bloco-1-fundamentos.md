@@ -2,7 +2,7 @@
 
 ## Escopo do bloco
 
-Este bloco cobre os fundamentos da linguagem e o modelo mental mínimo para não errar questões "simples" por detalhes semânticos. Para alguém pleno, pense neste bloco como uma revisão de runtime, sintaxe, tipos primitivos, operadores e I/O básico do Python.
+Este bloco cobre os fundamentos da linguagem e o modelo mental mínimo para não errar questões "simples" por detalhes semânticos. Para alguém pleno, pense neste bloco como uma revisão de runtime, sintaxe, tipos primitivos, operadores e I/O básico do Python. **Peso no exame PCEP-30-02: 18% (~5–6 de 30 questões).**
 
 Objetivos cobertos:
 
@@ -199,39 +199,66 @@ Valores booleanos em Python:
 
 Importante:
 
-- começam com letra maiúscula;
-- `true` e `false` estão errados.
+- começam com letra maiúscula (`true` e `false` geram `NameError`);
+- `bool` é **subclasse de `int`**: `True == 1` e `False == 0`.
+
+```python
+True == 1       # True
+False == 0      # True
+True + True     # 2
+True * 10       # 10
+```
+
+> **Pegadinha:** `1 == True` é `True` e `0 == False` é `True`, mas `type(True)` é `bool` (não `int`) e `1 is True` é `False`.
+
+#### Truthiness e falsiness (`bool()`)
+
+Em contextos lógicos (`if`, `while`, `not`, `bool()`), qualquer valor em Python é avaliado como verdadeiro (*truthy*) ou falso (*falsy*):
+
+| Valores **falsy** (`bool(x) == False`) | Valores **truthy** (`bool(x) == True`) |
+|---|---|
+| `False`, `None` | `True` |
+| `0`, `0.0` | Qualquer número diferente de zero (`-1`, `0.1`) |
+| `""` (string vazia) | Qualquer string não vazia — **inclusive `"0"`, `" "` e `"False"`** |
+| `[]`, `()`, `{}` (coleções vazias) | Coleções com pelo menos 1 item — **inclusive `[0]` e `[False]`** |
+
+> **Pegadinha:** `bool("False")` é `True` porque `"False"` é uma string não vazia de 5 caracteres.
+
+#### `None`
+
+`None` é um literal especial (e keyword) que representa ausência de valor. Seu tipo é `NoneType`.
+
+```python
+result = None
+result is None   # True
+```
 
 #### Integers
 
-Inteiros não têm parte decimal.
+Inteiros não têm parte decimal e aceitam `_` como separador visual de milhares:
 
 ```python
 0
 7
 -15
-1000000
+1_000_000   # equivale a 1000000
 ```
 
 #### Floating-point numbers
 
-Floats representam números com ponto decimal.
+Floats representam números com ponto decimal. O zero antes ou depois do ponto pode ser omitido:
 
 ```python
 3.14
 -0.5
 2.0
+.5          # 0.5
+5.          # 5.0
 ```
 
 Em Python, o separador decimal é ponto, não vírgula.
 
-Errado:
-
-```python
-3,14
-```
-
-Isso não cria um float. Em muitos contextos, cria uma tupla de dois inteiros.
+> **Erro clássico:** `3,14` **não** cria um float. Cria uma tupla `(3, 14)` de dois inteiros!
 
 ### Scientific notation
 
@@ -264,39 +291,22 @@ Ponto importante:
 
 ### Sistemas numéricos
 
-#### Decimal
+| Sistema | Base | Prefixo | Dígitos válidos | Exemplo → Decimal | Conversão rápida |
+|---|---|---|---|---|---|
+| Decimal | 10 | *(nenhum)* | `0–9` | `42` → `42` | — |
+| Binário | 2 | `0b` / `0B` | `0–1` | `0b1010` → `10` | `1*8 + 0*4 + 1*2 + 0*1 = 10` |
+| Octal | 8 | `0o` / `0O` | `0–7` | `0o12` → `10` | `1*8 + 2*1 = 10` |
+| Hexadecimal | 16 | `0x` / `0X` | `0–9`, `A–F` | `0x1A` → `26` | `1*16 + 10*1 = 26` |
 
-Base 10. É a forma padrão.
-
-```python
-42
-255
-```
-
-#### Binary
-
-Prefixo `0b` ou `0B`.
+Funções úteis para conferência (retornam `str` com o prefixo):
 
 ```python
-0b1010  # 10 em decimal
+bin(10)   # '0b1010'
+oct(10)   # '0o12'
+hex(26)   # '0x1a'
 ```
 
-#### Octal
-
-Prefixo `0o` ou `0O`.
-
-```python
-0o10  # 8 em decimal
-```
-
-#### Hexadecimal
-
-Prefixo `0x` ou `0X`.
-
-```python
-0x10  # 16 em decimal
-0xFF  # 255 em decimal
-```
+> **Pegadinha:** `0o8` ou `0b102` geram `SyntaxError` porque o dígito não pertence à base. E `010` (zero à esquerda sem `o`) também é `SyntaxError` em Python 3.
 
 ### Variáveis
 
@@ -381,56 +391,39 @@ Sempre retorna `float`.
 6 / 3    # 2.0
 ```
 
-Pegadinha clássica: mesmo quando o resultado "parece inteiro", o tipo é `float`.
+> **Pegadinha:** mesmo quando o resultado "parece inteiro", `/` sempre retorna `float` (`6 / 3 == 2.0`).
 
 #### Módulo `%`
 
-Retorna o resto da divisão.
+Retorna o resto da divisão inteira, mantendo sempre o **sinal do divisor** (lado direito) e obedecendo à identidade `a == (a // b) * b + (a % b)`:
 
 ```python
-5 % 2   # 1
-10 % 3  # 1
+5 % 2    # 1
+10 % 3   # 1
+-5 % 2   # 1   porque (-5 // 2) == -3 -> (-3 * 2) + 1 == -5
+5 % -2   # -1  porque (5 // -2) == -3 -> (-3 * -2) + (-1) == 5
 ```
 
-Útil para:
-
-- paridade;
-- ciclos;
-- aritmética modular.
+> **Pegadinha:** se você vem de C, Java ou JS, cuidado — em Python `-5 % 2` é `1` (positivo), não `-1`. Sempre derive a partir do `//` (`floor`).
 
 #### Divisão inteira `//`
 
-Retorna o quociente arredondado para baixo.
+Retorna o quociente arredondado para baixo (`floor`, ou seja, em direção a $-\infty$). Se qualquer operando for `float`, o resultado também é `float`:
 
 ```python
-5 // 2   # 2
-5 // 2.0 # 2.0
+5 // 2     # 2
+5 // 2.0   # 2.0
+-5 // 2    # -3  (floor de -2.5 é -3, não -2)
+-5 // 2.0  # -3.0
 ```
 
-Pegadinha importante com negativos:
-
-```python
--5 // 2  # -3
-```
-
-Não é truncamento para zero. É `floor`.
+> **Pegadinha:** `//` com negativos **não** trunca em direção a zero — usa `floor`. Já `int(-5 / 2)` trunca para `-2`.
 
 #### Exponenciação `**`
 
 ```python
-2 ** 3   # 8
-```
-
-Associatividade importante:
-
-```python
-2 ** 3 ** 2  # 512
-```
-
-Isso significa:
-
-```python
-2 ** (3 ** 2)
+2 ** 3       # 8
+2 ** 3 ** 2  # 512 -> avaliado da direita para a esquerda: 2 ** (3 ** 2)
 ```
 
 ### Operadores de string
@@ -444,17 +437,13 @@ Isso significa:
 #### Repetição `*`
 
 ```python
-"ha" * 3   # "hahaha"
-3 * "ha"   # "hahaha"
+"ha" * 3    # "hahaha"
+3 * "ha"    # "hahaha"
+"ha" * 0    # "" (string vazia, sem erro)
+"ha" * -2   # "" (inteiro <= 0 retorna string vazia)
 ```
 
-Pegadinha:
-
-```python
-"2" * 5  # "22222"
-```
-
-Isso não produz `10`.
+> **Pegadinha:** `"2" * 5` produz `"22222"`, não `10`. Multiplicar por `0` ou negativo retorna `""` sem erro, mas `"2" + 5` gera `TypeError`.
 
 ### Atribuição e operadores abreviados
 
@@ -489,35 +478,27 @@ True and False
 5 & 3
 ```
 
-### Prioridade e binding
+### Prioridade e binding (associatividade)
 
-Regra prática para prova:
+Tabela de precedência do **mais alto (1)** ao **mais baixo (13)** cobrada no PCEP:
 
-1. parênteses;
-2. exponenciação `**`;
-3. unários `+`, `-`, `~`;
-4. `*`, `/`, `//`, `%`;
-5. `+`, `-`;
-6. shifts `<<`, `>>`;
-7. bitwise `&`;
-8. bitwise `^`;
-9. bitwise `|`;
-10. relacionais e comparações;
-11. booleano `not`;
-12. booleano `and`;
-13. booleano `or`.
+| Nível | Operadores | Binding (associatividade) | Pegadinha / exemplo |
+|---:|---|---|---|
+| 1 | `(...)` | — | Parênteses sempre vencem |
+| 2 | `**` | **Direita → esquerda** | `2 ** 3 ** 2` → `2 ** 9` → `512` |
+| 3 | `+x`, `-x`, `~x` *(unários)* | Direita → esquerda | `-2 ** 2` → `-(2 ** 2)` → `-4` |
+| 4 | `*`, `/`, `//`, `%` | Esquerda → direita | `9 % 6 % 2` → `(9 % 6) % 2` → `1` |
+| 5 | `+`, `-` *(binários)* | Esquerda → direita | `2 + 3 * 4` → `14` |
+| 6 | `<<`, `>>` | Esquerda → direita | `1 << 2 + 1` → `1 << 3` → `8` |
+| 7 | `&` | Esquerda → direita | Mais forte que `^` e `|` |
+| 8 | `^` | Esquerda → direita | Mais forte que `|` |
+| 9 | `|` | Esquerda → direita | Mais forte que `==`, `<` |
+| 10 | `==`, `!=`, `<`, `<=`, `>`, `>=`, `in`, `is` | Encadeamento | `1 < 2 < 3` → `(1 < 2) and (2 < 3)` |
+| 11 | `not` | Direita → esquerda | `not False and False` → `False` |
+| 12 | `and` | Esquerda → direita | Mais forte que `or` |
+| 13 | `or` | Esquerda → direita | Menor precedência lógica |
 
-Pegadinhas:
-
-```python
-2 + 3 * 4      # 14
-(2 + 3) * 4    # 20
-```
-
-```python
--2 ** 2        # -4
-(-2) ** 2      # 4
-```
+> **Pegadinha:** `**` vence os operadores unários à sua esquerda (`-2 ** 2 == -4`), mas o unário à direita se aplica ao expoente (`2 ** -2 == 0.25`). E quase todos os operadores binários associam da esquerda para a direita (`12 / 3 / 2 == 2.0`), **exceto `**`**.
 
 ### Operadores bitwise
 
@@ -553,61 +534,47 @@ Porque:
 ~5   # -6
 ```
 
-Pegadinha: em Python, isso não é "inverter bits e pronto" como muitos memorizam superficialmente. Para inteiros com sinal, `~x == -(x + 1)`.
+> **Pegadinha:** em Python, `~` não é "inverter bits sem sinal". Para inteiros com sinal, memorize a fórmula exata: `~x == -(x + 1)` (`~5 == -6`, `~0 == -1`, `~-1 == 0`).
 
-#### Shift left `<<`
+#### Shift left `<<` e Shift right `>>`
+
+Regra mental rápida para não errar conta na prova:
+
+- `x << n` equivale a `x * (2 ** n)` (desloca bits à esquerda);
+- `x >> n` equivale a `x // (2 ** n)` (desloca bits à direita).
 
 ```python
-5 << 1   # 10
+5 << 1   # 10  (5 * 2)
+5 << 2   # 20  (5 * 4)
+5 >> 1   # 2   (5 // 2)
+17 >> 2  # 4   (17 // 4)
 ```
 
-#### Shift right `>>`
+### Operadores booleanos, curto-circuito e retorno real
+
+- `not x`: sempre devolve `bool` (`True` ou `False`).
+- `a and b`: avalia `a`; se for *falsy*, **para ali** (curto-circuito) e devolve `a`; caso contrário, devolve `b`.
+- `a or b`: avalia `a`; se for *truthy*, **para ali** (curto-circuito) e devolve `a`; caso contrário, devolve `b`.
 
 ```python
-5 >> 1   # 2
+not True           # False
+True and False     # False
+True or False      # True
+
+# Retorno real com valores não-booleanos:
+0 or "fallback"    # "fallback"
+"ok" or "fallback" # "ok"
+1 and 2            # 2
+0 and (1 / 0)      # 0 (curto-circuito evita ZeroDivisionError!)
 ```
 
-### Operadores booleanos
+> **Pegadinha:** `and` e `or` **não** retornam obrigatoriamente `True`/`False` — retornam o **último operando avaliado**. Só `not` sempre devolve `bool`.
 
-#### not
-
-Inverte um valor booleano.
+### Operadores relacionais, comparações encadeadas e identidade (`is`)
 
 ```python
-not True   # False
-```
-
-#### and
-
-Verdadeiro somente se ambos forem verdadeiros.
-
-```python
-True and True    # True
-True and False   # False
-```
-
-#### or
-
-Verdadeiro se pelo menos um for verdadeiro.
-
-```python
-True or False    # True
-```
-
-### Expressões booleanas
-
-Uma expressão booleana é qualquer expressão que resulta em `True` ou `False`.
-
-```python
-age >= 18
-score > 90 and approved
-```
-
-### Operadores relacionais
-
-```python
-==  # igual
-!=  # diferente
+==  # igualdade de valor
+!=  # diferença de valor
 >   # maior que
 >=  # maior ou igual
 <   # menor que
@@ -617,18 +584,40 @@ score > 90 and approved
 Exemplos:
 
 ```python
-3 == 3   # True
-3 != 4   # True
-5 < 2    # False
+3 == 3       # True
+3 != 4       # True
+5 < 2        # False
+1 == 1.0     # True (mesmo valor numérico)
+1 == True    # True (bool é subclasse de int)
 ```
 
-Pegadinha:
+#### Comparações encadeadas
+
+Python permite encadear comparações como na matemática — `a < b < c` equivale a `(a < b) and (b < c)`:
 
 ```python
-1 == 1.0   # True
+x = 5
+1 < x < 10    # True
+1 < 5 == 5    # True
+1 == 1 == 2   # False
 ```
 
-O valor compara como igual, mesmo com tipos diferentes.
+#### Identidade: `is` e `is not` vs `==`
+
+- `==` compara **valor** (conteúdo);
+- `is` compara **identidade** (se ambos os nomes apontam para o **mesmo objeto na memória**).
+
+```python
+a = [1, 2]
+b = [1, 2]
+c = a
+
+a == b   # True  (mesmo conteúdo)
+a is b   # False (objetos distintos na memória)
+a is c   # True  (mesmo objeto)
+```
+
+> **Pegadinha:** use `is None` / `is not None` para testar `None`, mas **nunca** use `is` para comparar igualdade de strings, listas ou números.
 
 ### Precisão de floating point
 
@@ -762,16 +751,19 @@ print(x + y)
 
 ## Pegadinhas de prova
 
-- `input()` sempre devolve string.
-- `/` sempre devolve float.
-- `//` usa `floor`, inclusive com negativos.
-- `**` é associativo da direita para a esquerda.
-- `-2 ** 2` não significa `(-2) ** 2`.
-- `"3" * 2` funciona; `"3" + 2` gera erro de tipo.
-- `True` e `False` usam maiúscula inicial.
-- `3,14` não é float decimal em Python.
-- `int()` trunca; não arredonda.
-- floats têm imprecisão representacional.
+- `input()` sempre devolve `str` — somar duas entradas sem converter concatena texto (`"2" + "3" == "23"`).
+- `/` sempre devolve `float` (`6 / 3 == 2.0`).
+- `//` usa `floor` (inclusive com negativos: `-5 // 2 == -3`) e `%` mantém o sinal do divisor (`-5 % 2 == 1`).
+- `**` é associativo da direita para a esquerda (`2 ** 3 ** 2 == 512`) e vence o `-` unário (`-2 ** 2 == -4`).
+- `"3" * 2 == "33"`, `"3" * 0 == ""`, `"3" * -2 == ""`; já `"3" + 2` levanta `TypeError`.
+- `True` e `False` começam com maiúscula e são subclasses de `int` (`True == 1`, `True + True == 2`).
+- `bool("False")` e `bool([0])` são `True` (apenas string/coleção vazia, `0`, `0.0`, `False` e `None` são *falsy*).
+- `and` e `or` fazem curto-circuito e devolvem o último operando avaliado, não necessariamente `bool`.
+- `~x == -(x + 1)`; `x << n` multiplica por `2 ** n` e `x >> n` faz `// (2 ** n)`.
+- `3,14` cria tupla `(3, 14)`, não `float`; `.5` e `5.` são floats válidos; `1_000` é `int`.
+- `int()` trunca para zero (`int(-3.9) == -3`), não arredonda; `int("3.14")` levanta `ValueError`.
+- `==` compara valor; `is` compara identidade de objeto na memória.
+- Floats têm imprecisão binária (`0.1 + 0.2 == 0.3` é `False`).
 
 ## Perguntas de revisão
 
@@ -787,7 +779,9 @@ Resposta:
 512
 ```
 
-Porque a avaliação é `2 ** (3 ** 2)`.
+**Por quê:** `**` tem associatividade **direita → esquerda**, então `2 ** 3 ** 2` é avaliado como `2 ** (3 ** 2) == 2 ** 9 == 512`.
+
+**Pegadinha comum:** avaliar da esquerda para a direita dá `(2 ** 3) ** 2 == 64` (erro clássico).
 
 ### 2. O que é impresso?
 
@@ -801,31 +795,69 @@ Resposta:
 -4
 ```
 
+**Por quê:** a exponenciação `**` (nível 2) tem precedência maior que o menos unário `-` (nível 3), então Python interpreta como `-(2 ** 2)`.
+
+**Pegadinha comum:** ler como `(-2) ** 2 == 4`.
+
 ### 3. O que é impresso?
 
 ```python
-print("2" * 3 + "4")
+print(-5 // 2, -5 % 2)
 ```
 
 Resposta:
 
 ```text
-2224
+-3 1
 ```
+
+**Por quê:** `//` arredonda para baixo (`floor(-2.5) == -3`), e `%` preserva o sinal do divisor (`-3 * 2 + 1 == -5`).
+
+**Pegadinha comum:** aplicar regra de C/Java e responder `-2 -1`.
 
 ### 4. O que é impresso?
 
 ```python
-print(5 // 2, 5 / 2)
+print(len("x" * -2), "2" * 3 + "4")
 ```
 
 Resposta:
 
 ```text
-2 2.5
+0 2224
 ```
 
-### 5. O que acontece aqui?
+**Por quê:** multiplicar string por inteiro `<= 0` devolve `""` (comprimento `0`, sem erro), `"2" * 3` gera `"222"` e `+ "4"` concatena para `"2224"`.
+
+### 5. O que é impresso?
+
+```python
+print(5 // 2, 5 / 2, 6 / 3)
+```
+
+Resposta:
+
+```text
+2 2.5 2.0
+```
+
+**Por quê:** `//` com dois inteiros retorna `int` (`2`), enquanto `/` **sempre** retorna `float` — até quando a divisão é exata (`6 / 3 == 2.0`).
+
+### 6. O que é impresso?
+
+```python
+print(0 or "Python", True + True, bool("False"))
+```
+
+Resposta:
+
+```text
+Python 2 True
+```
+
+**Por quê:** `0` é *falsy*, então `or` retorna o segundo operando (`"Python"`); `True` vale `1` em operações aritméticas (`1 + 1 == 2`); `"False"` é string não vazia, logo *truthy* (`True`).
+
+### 7. O que acontece aqui?
 
 ```python
 print(int("3.14"))
@@ -833,17 +865,19 @@ print(int("3.14"))
 
 Resposta:
 
-- levanta `ValueError`.
+- Levanta `ValueError`.
+
+**Por quê:** `int()` aceita strings que representem inteiros válidos (`"3"`), não strings com ponto decimal. Para converter `"3.14"` em `3`, é preciso fazer `int(float("3.14"))`.
 
 ## Checklist final
 
-- Sei diferenciar lexis, syntax e semantics.
-- Entendo a diferença prática entre interpretar e compilar.
-- Sei identificar keywords, instruções, blocos e indentação.
-- Sei usar literais numéricos, strings, booleanos e notação científica.
-- Sei ler números em binário, octal, decimal e hexadecimal.
-- Sei as regras de identificadores e o essencial da PEP 8.
-- Domino operadores aritméticos, relacionais, booleanos e bitwise.
-- Lembro das pegadinhas de precedência e associatividade.
-- Sei por que floats podem falhar em igualdade exata.
-- Sei usar `print()`, `input()`, `sep=`, `end=`, `int()` e `float()`.
+- Sei diferenciar `lexis`, `syntax` e `semantics`, e o papel de interpretador vs compilador.
+- Sei identificar keywords, regras de indentação e comentários.
+- Sei usar literais (`int`, `float`, `bool`, `str`, `None`), `_` em números e notação científica.
+- Sei converter e ler bases binária (`0b`), octal (`0o`), decimal e hexadecimal (`0x`).
+- Sei quais valores são *falsy* e que `bool` é subclasse de `int`.
+- Domino operadores aritméticos (inclusive `/` sempre `float`, `//` e `%` negativos) e bitwise (`&`, `|`, `^`, `~`, `<<`, `>>`).
+- Domino a tabela de precedência e associatividade (especialmente `**` e unários).
+- Entendo curto-circuito de `and`/`or`, comparações encadeadas e `is` vs `==`.
+- Sei por que floats falham em igualdade exata e como `int()` trunca.
+- Sei usar `print()` com `sep=` e `end=`, e `input()` com conversão explícita.

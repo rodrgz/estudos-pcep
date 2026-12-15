@@ -1,0 +1,422 @@
+[
+  {
+    "id": "fc-01",
+    "block": 1,
+    "tag": "precedencia",
+    "front": "Qual é a associatividade de `**` e o resultado de `2 ** 3 ** 2`?",
+    "back": "`512`. O operador `**` associa da **direita para a esquerda**: `2 ** (3 ** 2) == 2 ** 9 == 512`. É o único operador binário aritmético com binding à direita."
+  },
+  {
+    "id": "fc-02",
+    "block": 1,
+    "tag": "precedencia",
+    "front": "Qual é o resultado de `-2 ** 2` vs `(-2) ** 2`?",
+    "back": "`-4` e `4`. A exponenciação `**` tem precedência maior que o sinal unário `-`, então `-2 ** 2` equivale a `-(2 ** 2)`."
+  },
+  {
+    "id": "fc-03",
+    "block": 1,
+    "tag": "operadores",
+    "front": "Qual é o tipo e valor de `6 / 3`, `-5 // 2` e `-5 % 2`?",
+    "back": "`2.0` (`float`), `-3` (`floor`, arredonda para baixo) e `1` (`%` mantém o sinal do divisor: `-3 * 2 + 1 == -5`)."
+  },
+  {
+    "id": "fc-04",
+    "block": 1,
+    "tag": "bitwise",
+    "front": "Qual é a fórmula mental do NOT bitwise (`~x`) em Python? Quanto vale `~5` e `~-1`?",
+    "back": "`~x == -(x + 1)`. Portanto `~5 == -6` e `~-1 == 0`."
+  },
+  {
+    "id": "fc-05",
+    "block": 1,
+    "tag": "bitwise",
+    "front": "Qual regra mental simplifica `x << n` e `x >> n`?",
+    "back": "`x << n == x * (2 ** n)` e `x >> n == x // (2 ** n)`. Ex.: `5 << 2 == 20`, `17 >> 2 == 4`."
+  },
+  {
+    "id": "fc-06",
+    "block": 1,
+    "tag": "precedencia",
+    "front": "Ordem de precedência entre `+`, `<<`, `&`, `^`, `|`, `not`, `and`, `or`?",
+    "back": "`+`/`-` → `<<`/`>>` → `&` → `^` → `|` → comparações (`==`, `<`, `in`, `is`) → `not` → `and` → `or`."
+  },
+  {
+    "id": "fc-07",
+    "block": 1,
+    "tag": "tipos",
+    "front": "Quais são todos os valores *falsy* básicos no PCEP?",
+    "back": "`False`, `None`, `0`, `0.0`, `\"\"`, `[]`, `()`, `{}`. Atenção: `\"False\"`, `\"0\"`, `\" \"` e `[0]` são **truthy**!"
+  },
+  {
+    "id": "fc-08",
+    "block": 1,
+    "tag": "tipos",
+    "front": "`True == 1` e `True + True` funcionam em Python? E `1 is True`?",
+    "back": "Sim: `bool` é subclasse de `int`, logo `True == 1` é `True` e `True + True == 2`. Mas `1 is True` é `False` (são objetos de tipos diferentes)."
+  },
+  {
+    "id": "fc-09",
+    "block": 1,
+    "tag": "operadores",
+    "front": "O que `and` e `or` retornam quando usados com valores não booleanos?",
+    "back": "Retornam o **último operando avaliado** (com curto-circuito), não necessariamente `bool`. Ex.: `0 or \"ok\"` → `\"ok\"`; `1 and 2` → `2`; `0 and (1/0)` → `0`."
+  },
+  {
+    "id": "fc-10",
+    "block": 1,
+    "tag": "bases",
+    "front": "Quais prefixos representam binário, octal e hexadecimal? Quanto vale `0b1010`, `0o10`, `0x10`?",
+    "back": "`0b`/`0B` (binário: `10`), `0o`/`0O` (octal: `8`), `0x`/`0X` (hex: `16`). Zero à esquerda sem letra (`010`) é `SyntaxError`."
+  },
+  {
+    "id": "fc-11",
+    "block": 1,
+    "tag": "literais",
+    "front": "O que criam `3,14`, `.5`, `5.` e `1_000`?",
+    "back": "`3,14` cria a **tupla** `(3, 14)` (não float!); `.5` (`0.5`) e `5.` (`5.0`) são `float`; `1_000` é `int` (`1000`)."
+  },
+  {
+    "id": "fc-12",
+    "block": 1,
+    "tag": "strings",
+    "front": "O que acontece em `\"a\" * 0`, `\"a\" * -3` e `\"2\" + 2`?",
+    "back": "`\"a\" * 0` e `\"a\" * -3` devolvem `\"\"` (sem erro). Já `\"2\" + 2` levanta `TypeError`."
+  },
+  {
+    "id": "fc-13",
+    "block": 1,
+    "tag": "casting",
+    "front": "O que fazem `int(-3.9)` e `int(\"3.14\")`?",
+    "back": "`int(-3.9)` **trunca em direção a zero** → `-3` (diferente de `//`). `int(\"3.14\")` levanta `ValueError` (precisa `int(float(\"3.14\"))`)."
+  },
+  {
+    "id": "fc-14",
+    "block": 1,
+    "tag": "io",
+    "front": "Qual é o tipo de retorno de `input()` e os valores padrão de `sep` e `end` em `print()`?",
+    "back": "`input()` **sempre** retorna `str`. Em `print()`, os padrões são `sep=\" \"` (espaço) e `end=\"\\n\"` (quebra de linha)."
+  },
+  {
+    "id": "fc-15",
+    "block": 1,
+    "tag": "conceitos",
+    "front": "Diferença entre `lexis`, `syntax` e `semantics`, e entre `==` e `is`?",
+    "back": "`lexis` = tokens; `syntax` = forma válida; `semantics` = significado. `==` compara **valor**; `is` compara **identidade** (mesmo objeto na memória)."
+  },
+  {
+    "id": "fc-16",
+    "block": 2,
+    "tag": "loop-else",
+    "front": "Quando o bloco `else` de um `for` ou `while` executa?",
+    "back": "**Sempre que o loop termina sem executar `break`** — inclusive se o corpo do loop rodar **0 vezes** (`while False:` ou `for x in []:`)."
+  },
+  {
+    "id": "fc-17",
+    "block": 2,
+    "tag": "loop-else",
+    "front": "`continue` dentro de um loop impede a execução do `else`?",
+    "back": "**Não.** Apenas `break` (ou exceção/return) cancela o `else` do loop. `continue` apenas pula para a próxima iteração."
+  },
+  {
+    "id": "fc-18",
+    "block": 2,
+    "tag": "fluxo",
+    "front": "Qual a diferença operacional entre `pass`, `continue` e `break`?",
+    "back": "`pass`: não faz nada e segue a iteração; `continue`: pula o resto da iteração e vai à próxima; `break`: encerra imediatamente o loop **mais interno**."
+  },
+  {
+    "id": "fc-19",
+    "block": 2,
+    "tag": "aninhamento",
+    "front": "Em dois loops aninhados, o que faz um `break` no laço interno?",
+    "back": "Encerra **apenas o laço interno** (e cancela o `else` interno, se houver). O laço externo continua normalmente e executa seu próprio `else` ao terminar."
+  },
+  {
+    "id": "fc-20",
+    "block": 2,
+    "tag": "range",
+    "front": "O que produzem `range(5, 1)`, `range(1, 5, -1)`, `range(0, 5, 0)` e `range(3.0)`?",
+    "back": "`range(5, 1)` e `range(1, 5, -1)` são **vazios** (sem erro); `step=0` levanta **`ValueError`**; `float` levanta **`TypeError`**."
+  },
+  {
+    "id": "fc-21",
+    "block": 2,
+    "tag": "range",
+    "front": "Quais números `range(5, 0, -2)` gera?",
+    "back": "`5, 3, 1`. O `stop` (`0`) nunca é incluído, mesmo com passo negativo."
+  },
+  {
+    "id": "fc-22",
+    "block": 2,
+    "tag": "variaveis",
+    "front": "Qual o valor de `i` após `for i in range(3): pass` vs `i = 0; while i < 3: i += 1`?",
+    "back": "No `for`, `i` termina em **`2`** (último item gerado). No `while`, `i` termina em **`3`** (primeiro valor que tornou `i < 3` falso)."
+  },
+  {
+    "id": "fc-23",
+    "block": 2,
+    "tag": "variaveis",
+    "front": "O que acontece se você ler `i` depois de `for i in range(0): pass` (sem definir `i` antes)?",
+    "back": "Levanta **`NameError`**, pois o corpo nunca executou e `i` nunca recebeu atribuição."
+  },
+  {
+    "id": "fc-24",
+    "block": 2,
+    "tag": "for",
+    "front": "Alterar a variável do `for` dentro do corpo (`i = 99`) muda quantas vezes o `for i in range(3)` roda?",
+    "back": "**Não.** O iterador do `range` continua entregando `0, 1, 2`. Porém, após o loop terminar, `i` ficará com `99` (valor da última iteração)."
+  },
+  {
+    "id": "fc-25",
+    "block": 2,
+    "tag": "while",
+    "front": "Qual armadilha clássica envolve `while` + `continue`?",
+    "back": "Colocar `continue` **antes** de incrementar o contador (`i += 1`), causando **loop infinito**."
+  },
+  {
+    "id": "fc-26",
+    "block": 2,
+    "tag": "condicionais",
+    "front": "Por que `if x >= 60: ... elif x >= 90: ...` é um bug lógico para `x = 95`?",
+    "back": "Porque `if-elif` executa **apenas o primeiro ramo verdadeiro** e ignora todos os demais. Condições mais restritivas devem vir primeiro."
+  },
+  {
+    "id": "fc-27",
+    "block": 2,
+    "tag": "condicionais",
+    "front": "Diferença entre dois `if` seguidos e `if-elif`?",
+    "back": "Dois `if` independentes são **ambos testados** e podem ambos executar. Em `if-elif`, no máximo **um** ramo executa."
+  },
+  {
+    "id": "fc-28",
+    "block": 2,
+    "tag": "condicionais",
+    "front": "O bloco `if \"False\":` executa ou não?",
+    "back": "**Executa!** `\"False\"` é uma string não vazia (5 caracteres), portanto é *truthy*."
+  },
+  {
+    "id": "fc-29",
+    "block": 2,
+    "tag": "operadores",
+    "front": "Em `if a or b and c:`, qual operador é agrupado primeiro?",
+    "back": "`and` tem precedência maior que `or`, logo equivale a `if a or (b and c):`. E `not` tem precedência maior que ambos."
+  },
+  {
+    "id": "fc-30",
+    "block": 2,
+    "tag": "aninhamento",
+    "front": "Quantas iterações internas faz `for i in range(4): for j in range(i):`?",
+    "back": "`0 + 1 + 2 + 3 = 6` iterações (padrão triangular muito comum no PCEP)."
+  },
+  {
+    "id": "fc-31",
+    "block": 3,
+    "tag": "listas",
+    "front": "Quais métodos de lista mutam in-place e retornam `None`?",
+    "back": "`append()`, `extend()`, `insert()`, `remove()`, `sort()`, `reverse()`, `clear()`. Apenas `pop()` muta **e retorna** o item removido."
+  },
+  {
+    "id": "fc-32",
+    "block": 3,
+    "tag": "listas",
+    "front": "Diferença entre `lst.sort()` e `sorted(lst)`?",
+    "back": "`lst.sort()` ordena `lst` **in-place** e retorna `None`. `sorted(lst)` devolve uma **nova lista** ordenada e não altera `lst`."
+  },
+  {
+    "id": "fc-33",
+    "block": 3,
+    "tag": "listas",
+    "front": "Diferença entre `a.append([3, 4])` e `a.extend([3, 4])` em `a = [1, 2]`?",
+    "back": "`append` insere a lista como 1 elemento → `[1, 2, [3, 4]]` (`len == 3`). `extend` adiciona cada item → `[1, 2, 3, 4]` (`len == 4`)."
+  },
+  {
+    "id": "fc-34",
+    "block": 3,
+    "tag": "listas",
+    "front": "O que faz `nums = [1, 2, 3]; nums.insert(-1, 9)`?",
+    "back": "Resulta em `[1, 2, 9, 3]`! `insert(-1, x)` insere **antes** do último elemento, não no final."
+  },
+  {
+    "id": "fc-35",
+    "block": 3,
+    "tag": "slicing",
+    "front": "Para `a = [10, 20, 30, 40, 50]`, quanto valem `a[4:1:-1]`, `a[1:4:-1]` e `a[10:20]`?",
+    "back": "`a[4:1:-1] == [50, 40, 30]`; `a[1:4:-1] == []` (passo negativo exige `start > stop`); `a[10:20] == []` (slicing **nunca** gera `IndexError`)."
+  },
+  {
+    "id": "fc-36",
+    "block": 3,
+    "tag": "aliasing",
+    "front": "Qual a diferença entre `del a[:]` e `del a` quando `b = a`?",
+    "back": "`del a[:]` esvazia a lista in-place, então `b` também vira `[]`. `del a` apaga apenas o nome `a`, e `b` continua apontando para a lista original."
+  },
+  {
+    "id": "fc-37",
+    "block": 3,
+    "tag": "aliasing",
+    "front": "Por que `m = [[0] * 3] * 2; m[0][1] = 9` altera ambas as linhas?",
+    "back": "Porque `* 2` duplica a **referência** da mesma lista interna `[0, 0, 0]`. Para linhas independentes, use `[[0] * 3 for _ in range(2)]`."
+  },
+  {
+    "id": "fc-38",
+    "block": 3,
+    "tag": "aliasing",
+    "front": "`b = a[:]` evita que `b[0].append(9)` altere `a = [[1, 2]]`?",
+    "back": "**Não!** `a[:]` faz **cópia rasa** (duplica a lista externa, mas os objetos mutáveis internos continuam compartilhados)."
+  },
+  {
+    "id": "fc-39",
+    "block": 3,
+    "tag": "tuplas",
+    "front": "Qual é o tipo de `(1)`, `(1,)`, `1,` e `()`?",
+    "back": "`int`, `tuple`, `tuple`, `tuple`. A **vírgula** cria a tupla (exceto a tupla vazia `()`)."
+  },
+  {
+    "id": "fc-40",
+    "block": 3,
+    "tag": "tuplas",
+    "front": "Em `t = ([1, 2], 3)`, `t[0].append(9)` funciona? E `t[0] = [9]`? E `del t`?",
+    "back": "`t[0].append(9)` **funciona** (muta a lista interna); `t[0] = [9]` gera **`TypeError`** (tupla imutável); `del t` **funciona** (apaga a variável, diferente de `del t[0]`)."
+  },
+  {
+    "id": "fc-41",
+    "block": 3,
+    "tag": "dicts",
+    "front": "O que verifica `x in meu_dict`? E qual o resultado de `len({1: 'a', True: 'b'})`?",
+    "back": "`in` verifica **chaves** (nunca valores). E `len({1: 'a', True: 'b'})` é **`1`** porque `1 == True` e possuem o mesmo hash — o último valor sobrescreve."
+  },
+  {
+    "id": "fc-42",
+    "block": 3,
+    "tag": "dicts",
+    "front": "Quais tipos podem ser chaves de `dict`? E diferença entre `d['k']` e `d.get('k')`?",
+    "back": "Chaves devem ser imutáveis/hashable (`str`, `int`, `float`, `bool`, `tuple` de imutáveis — **nunca `list` ou `dict`**, que geram `TypeError`). `d['k']` levanta `KeyError`; `d.get('k')` retorna `None`."
+  },
+  {
+    "id": "fc-43",
+    "block": 3,
+    "tag": "strings",
+    "front": "Quanto valem `len(\"\\n\")`, `len(\"\\\\\")` e `len(\"\"\"a\\nb\"\"\")`?",
+    "back": "`1`, `1` e `3` (`'a'`, `'\\n'`, `'b'`). Cada escape e cada quebra de linha em aspas triplas conta como **1 caractere**."
+  },
+  {
+    "id": "fc-44",
+    "block": 3,
+    "tag": "strings",
+    "front": "Por que `\"10\" < \"2\"` e `\"a\" > \"Z\"` são ambos `True`?",
+    "back": "Strings são comparadas **lexicograficamente** (código Unicode/ASCII): `'1' < '2'` (49 < 50) e `'a' > 'Z'` (97 > 90; dígitos < MAIÚSCULAS < minúsculas)."
+  },
+  {
+    "id": "fc-45",
+    "block": 3,
+    "tag": "strings",
+    "front": "Diferença entre `str.find()` vs `str.index()`, e `\"a  b\".split()` vs `\"a  b\".split(\" \")`?",
+    "back": "`find()` retorna `-1` se não achar; `index()` levanta `ValueError`. `split()` sem args agrupa espaços (`['a', 'b']`); `split(\" \")` gera strings vazias (`['a', '', 'b']`)."
+  },
+  {
+    "id": "fc-46",
+    "block": 4,
+    "tag": "funcoes",
+    "front": "O que retorna uma função sem `return`, com `return` vazio e com `return a, b`?",
+    "back": "Sem `return` → `None`; `return` vazio → `None`; `return a, b` → uma **`tuple`** `(a, b)`."
+  },
+  {
+    "id": "fc-47",
+    "block": 4,
+    "tag": "geradores",
+    "front": "O que acontece ao chamar uma função com `yield`, e ao percorrê-la uma 2ª vez?",
+    "back": "Chamá-la devolve um **gerador** sem executar o corpo. Ele só pode ser consumido **uma vez** — na 2ª vez está vazio (`list(g) == []`, `next(g)` gera `StopIteration`)."
+  },
+  {
+    "id": "fc-48",
+    "block": 4,
+    "tag": "parametros",
+    "front": "Qual exceção ocorre em `def f(a=1, b):`, `f(a=1, 2)` e `f(1, a=2)`?",
+    "back": "`def f(a=1, b):` → **`SyntaxError`**; `f(a=1, 2)` → **`SyntaxError`** (posicional após keyword); `f(1, a=2)` → **`TypeError`** (múltiplos valores para `a`)."
+  },
+  {
+    "id": "fc-49",
+    "block": 4,
+    "tag": "parametros",
+    "front": "Por que `def add(x, box=[]): box.append(x); return box` acumula valores entre chamadas?",
+    "back": "Porque o valor default `[]` é criado **uma única vez na definição (`def`)** e reutilizado em toda chamada sem o 2º argumento. Padrão seguro: `box=None`."
+  },
+  {
+    "id": "fc-50",
+    "block": 4,
+    "tag": "parametros",
+    "front": "Ao passar `nums = [1, 2]` para `def f(lst):`, diferença entre `lst.append(3)` e `lst = [9]`?",
+    "back": "`lst.append(3)` **muta a lista de fora** (`nums` vira `[1, 2, 3]`). `lst = [9]` apenas **reatribui o parâmetro local** (`nums` segue `[1, 2]`)."
+  },
+  {
+    "id": "fc-51",
+    "block": 4,
+    "tag": "escopo",
+    "front": "Por que `x = 1; def f(): print(x); x = 2` levanta `UnboundLocalError`?",
+    "back": "Porque existe atribuição a `x` dentro de `f()`, fazendo Python marcar `x` como **local na função toda**. Ler antes de atribuir falha com `UnboundLocalError`."
+  },
+  {
+    "id": "fc-52",
+    "block": 4,
+    "tag": "escopo",
+    "front": "Quando a palavra-chave `global` é necessária — e quando NÃO é?",
+    "back": "Necessária apenas para **reatribuir** (ou criar) uma variável global (`x = ...`, `x += 1`). **Não** é necessária para apenas ler nem para mutar uma lista global (`lst.append(1)`)."
+  },
+  {
+    "id": "fc-53",
+    "block": 4,
+    "tag": "recursao",
+    "front": "Quais são os 2 elementos obrigatórios da recursão e qual erro ocorre se falharem?",
+    "back": "**Caso base** e **passo recursivo** que converge ao caso base. Sem eles, estoura a pilha com **`RecursionError`** (subclasse de `RuntimeError`)."
+  },
+  {
+    "id": "fc-54",
+    "block": 4,
+    "tag": "excecoes",
+    "front": "Qual a raiz da hierarquia de exceções e quais filhas NÃO são capturadas por `except Exception:`?",
+    "back": "Raiz: **`BaseException`**. `SystemExit` e `KeyboardInterrupt` herdam direto de `BaseException`, portanto **não** são capturadas por `except Exception:`."
+  },
+  {
+    "id": "fc-55",
+    "block": 4,
+    "tag": "excecoes",
+    "front": "Quais são as subclasses cobradas de `LookupError` e `ArithmeticError`?",
+    "back": "`LookupError` → **`IndexError`** e **`KeyError`**. `ArithmeticError` → **`ZeroDivisionError`** (entre outras)."
+  },
+  {
+    "id": "fc-56",
+    "block": 4,
+    "tag": "excecoes",
+    "front": "Diferença rápida entre `TypeError`, `ValueError` e `AttributeError`?",
+    "back": "`TypeError`: tipo incompatível (`\"2\" + 2`, `len(5)`); `ValueError`: tipo ok, conteúdo inválido (`int(\"abc\")`, `range(0,5,0)`); `AttributeError`: método/atributo inexistente (`(1,).append(2)`)."
+  },
+  {
+    "id": "fc-57",
+    "block": 4,
+    "tag": "excecoes",
+    "front": "O que acontece se `except:` (sem tipo) aparecer ANTES de `except ValueError:`?",
+    "back": "Levanta **`SyntaxError`** antes mesmo de o programa rodar! O ramo `except:` padrão precisa ser **sempre o último**."
+  },
+  {
+    "id": "fc-58",
+    "block": 4,
+    "tag": "excecoes",
+    "front": "O que acontece se `except LookupError:` aparecer ANTES de `except IndexError:`?",
+    "back": "Não gera `SyntaxError`, mas `LookupError` **captura o `IndexError` primeiro** (pois é superclasse), tornando o ramo `IndexError` inalcançável."
+  },
+  {
+    "id": "fc-59",
+    "block": 4,
+    "tag": "excecoes",
+    "front": "Qual a sintaxe correta para capturar duas exceções no mesmo ramo `except`?",
+    "back": "Usando tupla com parênteses: `except (ValueError, TypeError):`. Sem parênteses (`except ValueError, TypeError:`) gera `SyntaxError` em Python 3."
+  },
+  {
+    "id": "fc-60",
+    "block": 4,
+    "tag": "excecoes",
+    "front": "No bloco `try / except / else / finally`, quando `else` e `finally` executam?",
+    "back": "`else` executa **somente se não houve exceção** no `try`. `finally` executa **sempre** (ocorrendo exceção ou não)."
+  }
+]

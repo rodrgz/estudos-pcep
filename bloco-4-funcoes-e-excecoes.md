@@ -2,12 +2,12 @@
 
 ## Escopo do bloco
 
-Este bloco fecha a base do PCEP com dois temas que têm bastante densidade conceitual:
+Este bloco fecha a base do PCEP — **é o 2º bloco de maior peso no exame PCEP-30-02: 28% (~8–9 de 30 questões)** — com dois temas de alta densidade conceitual:
 
 - decomposição de código em funções;
 - tratamento correto de falhas usando exceções.
 
-Para alguém com experiência profissional, o valor aqui está menos em "o que é uma função" e mais em entender os comportamentos específicos do Python que o exame usa como armadilha: `None` implícito, ordem de argumentos, escopo local/global, geradores preguiçosos e a hierarquia de exceções.
+Para alguém com experiência profissional, o valor aqui está menos em "o que é uma função" e mais nos comportamentos específicos do Python que o exame usa como armadilha: `None` implícito, ordem de argumentos, mutação vs reatribuição de parâmetro mutável, `UnboundLocalError`, geradores preguiçosos, `except:` padrão e a hierarquia de exceções.
 
 Objetivos cobertos:
 
@@ -25,13 +25,13 @@ def greet():
     print("hello")
 ```
 
-### Invocação de função
+### Invocação de função e ordem de definição
 
 ```python
 greet()
 ```
 
-Função é executada apenas quando chamada.
+A função só é executada quando chamada, **mas precisa já ter sido definida (`def`) antes da chamada** (caso contrário levanta `NameError`). Passar quantidade errada de argumentos levanta `TypeError`.
 
 ### Parâmetros e retorno
 
@@ -42,104 +42,68 @@ def add(a, b):
 result = add(2, 3)
 ```
 
-### `return`
+### `return` (valor único, vazio e múltiplos valores)
 
-`return` encerra a função e devolve um valor ao chamador.
+`return` encerra a função imediatamente e devolve um valor ao chamador:
 
-```python
-def square(x):
-    return x * x
-```
-
-Sem `return`, a função devolve `None`.
+- `return x`: devolve `x`;
+- `return` (vazio): encerra a função cedo e devolve `None`;
+- sem `return` (ou chegar ao final): devolve `None` implicitamente;
+- `return a, b`: devolve uma **`tuple`** `(a, b)`!
 
 ```python
 def show(x):
     print(x)
+
+def min_max(nums):
+    return min(nums), max(nums)
+
+value = show(10)          # imprime 10; value recebe None
+pair = min_max([3, 1, 9]) # (1, 9) -> tuple!
 ```
 
-```python
-value = show(10)
-print(value)
-```
-
-Saída:
-
-```text
-10
-None
-```
+> **Pegadinha:** `print(show(10))` imprime **duas linhas**: primeiro `10` (de dentro de `show`), depois `None` (o retorno implícito).
 
 ### `None`
 
-`None` representa ausência de valor.
+`None` representa ausência de valor (`type(None)` é `NoneType`). Compare sempre com `is None` / `is not None`.
 
-Exemplos:
+### Geradores (`yield`, `next()` e exaustão)
 
-- retorno implícito de função sem `return`;
-- valor sentinela;
-- inicialização de variável sem valor útil ainda.
-
-```python
-result = None
-```
-
-### Geradores
-
-Uma função que usa `yield` é uma função geradora.
+Uma função que contém `yield` é uma função geradora — chamá-la **não executa o corpo imediatamente**, apenas devolve um objeto gerador (*lazy*):
 
 ```python
 def countdown(n):
     while n > 0:
         yield n
         n -= 1
-```
 
-Chamada:
-
-```python
 gen = countdown(3)
+print(next(gen))   # 3
+print(list(gen))   # [2, 1] (continua de onde parou!)
+print(list(gen))   # [] (gerador já foi exaurido!)
 ```
 
-Aqui, `gen` não é uma lista. É um gerador.
+> **Pegadinha:** um gerador só pode ser percorrido **uma vez**. Chamar `next(gen)` depois de esgotado levanta `StopIteration`.
 
-Consumindo:
+### Recursão (com teste de mesa da pilha)
 
-```python
-for value in gen:
-    print(value)
-```
-
-Saída:
-
-```text
-3
-2
-1
-```
-
-Ponto central:
-
-- `return` entrega um valor final e encerra;
-- `yield` entrega um valor por vez e preserva estado para continuar depois.
-
-### Recursão
-
-Recursão é quando a função chama a si mesma.
+Recursão é quando a função chama a si mesma. Precisa sempre de **caso base** e **passo recursivo** — sem caso base, atinge o limite da pilha e levanta `RecursionError`.
 
 ```python
 def factorial(n):
-    if n == 0:
+    if n <= 1:
         return 1
     return n * factorial(n - 1)
 ```
 
-Toda recursão correta precisa de:
+Rastreamento (pilha de chamadas) de `factorial(3)`:
 
-- caso base;
-- passo recursivo que progride para o caso base.
-
-Sem caso base, ocorre recursão infinita até erro de profundidade.
+| Chamada | `n <= 1`? | Ação | Retorno ao desempilhar |
+|---|---|---|---|
+| `factorial(3)` | Não | espera `3 * factorial(2)` | `3 * 2 = 6` |
+| `factorial(2)` | Não | espera `2 * factorial(1)` | `2 * 1 = 2` |
+| `factorial(1)` | **Sim (base)** | retorna `1` direto | `1` |
 
 ## 4.2 Organizar a interação entre a função e seu ambiente
 
@@ -189,19 +153,23 @@ power(2, exponent=3)   # 8
 Inválido:
 
 ```python
-power(base=2, 3)
+power(base=2, 3)     # SyntaxError: positional argument follows keyword argument
+power(2, base=3)     # TypeError: power() got multiple values for argument 'base'
 ```
 
-### Valores padrão
+### Valores padrão (e regra de ordenação na assinatura)
+
+Parâmetros com valor padrão devem vir **depois** dos parâmetros obrigatórios:
 
 ```python
 def greet(name="world"):
     return "Hello, " + name
-```
 
-```python
 greet()         # "Hello, world"
 greet("Ana")    # "Hello, Ana"
+
+# Inválido:
+# def bad(a=1, b): ...   # SyntaxError: parameter without a default follows parameter with a default
 ```
 
 ### Pegadinha importante: default mutável
@@ -210,23 +178,12 @@ greet("Ana")    # "Hello, Ana"
 def add_item(item, bucket=[]):
     bucket.append(item)
     return bucket
+
+print(add_item(1))   # [1]
+print(add_item(2))   # [1, 2] -> reutilizou a mesma lista!
 ```
 
-```python
-print(add_item(1))
-print(add_item(2))
-```
-
-Saída:
-
-```text
-[1]
-[1, 2]
-```
-
-Porque o valor padrão é avaliado uma vez, na definição da função, e reutilizado nas chamadas seguintes.
-
-Forma segura:
+> **Pegadinha:** o valor padrão é avaliado **uma única vez**, na definição (`def`), e reutilizado entre chamadas. Use `bucket=None` como sentinela:
 
 ```python
 def add_item(item, bucket=None):
@@ -236,56 +193,48 @@ def add_item(item, bucket=None):
     return bucket
 ```
 
-Mesmo que essa nuance não apareça em toda prova PCEP, ela é uma armadilha importante de Python.
+### Passagem de mutáveis: mutação in-place vs reatribuição
 
-### Escopo de nomes
+Esta é uma das questões mais clássicas do PCEP-30-02:
 
-Escopo local:
-
-```python
-def f():
-    x = 10
-    print(x)
+```diagram
+scope-mutable
 ```
 
-Aqui, `x` existe apenas dentro da função.
+```python
+def mutate(lst):
+    lst.append(99)      # altera o MESMO objeto lista de fora
 
-Escopo global:
+def rebind(lst):
+    lst = [0, 0]        # apenas cria novo binding LOCAL; não altera quem chamou
+
+nums = [1, 2]
+mutate(nums)
+print(nums)   # [1, 2, 99]
+
+rebind(nums)
+print(nums)   # [1, 2, 99] (inalterado!)
+```
+
+> **Pegadinha:** reatribuir o parâmetro (`lst = ...`) **nunca** altera a variável do chamador (nem para `int`/`str`, nem para `list`/`dict`). Já chamar um método mutador (`lst.append()`, `d["k"] = v`) **modifica o objeto compartilhado** visível fora da função.
+
+### Escopo local, global, shadowing e `UnboundLocalError`
+
+- **Leitura:** se o nome não é atribuído na função, Python lê do escopo global.
+- **Shadowing:** atribuir `x = 20` dentro da função cria uma variável **local** que esconde a global (mesma regra se `x` for um parâmetro `def f(x):`).
+- **`UnboundLocalError`:** se uma função tem **qualquer** atribuição para `x` (mesmo depois!), Python trata `x` como local na função inteira — tentar ler antes da atribuição falha!
 
 ```python
 x = 10
 
-def f():
-    print(x)
-```
-
-Aqui, a função lê o nome global `x`.
-
-### Name hiding ou shadowing
-
-Um nome local pode esconder um nome global com o mesmo identificador.
-
-```python
-x = 10
-
-def f():
+def broken():
+    print(x)   # UnboundLocalError! Python viu 'x = 20' abaixo e marcou x como local
     x = 20
-    print(x)
-
-f()
-print(x)
 ```
 
-Saída:
+### Palavra-chave `global`
 
-```text
-20
-10
-```
-
-### `global`
-
-Use `global` quando quiser reatribuir um nome global dentro da função.
+Use `global` quando quiser **reatribuir** (ou até **criar**) uma variável global dentro da função:
 
 ```python
 counter = 0
@@ -293,132 +242,54 @@ counter = 0
 def increment():
     global counter
     counter += 1
+
+def create_global():
+    global created
+    created = 42   # cria a global mesmo que não existisse antes
+
+increment()
+create_global()
+print(counter, created)   # 1 42
 ```
 
-Sem `global`, a tentativa de reatribuir cria contexto local e gera erro se você tentar ler antes da atribuição.
+> **Pegadinha:** você **não** precisa de `global` para ler uma variável global nem para chamar `global_list.append(1)` (pois não está reatribuindo o nome `global_list`). Só precisa de `global` para **reatribuir** (`counter = ...` ou `counter += 1`).
 
 ## 4.3 Hierarquia embutida de exceções
 
 ### Visão geral
 
-Em Python, exceções são classes organizadas hierarquicamente.
+Em Python, exceções são classes organizadas em árvore. Capturar uma classe-mãe captura todas as subclasses abaixo dela:
 
-Árvore simplificada relevante para o PCEP:
-
-```text
-BaseException
-|- SystemExit
-|- KeyboardInterrupt
-|- Exception
-   |- ArithmeticError
-   |- LookupError
-   |  |- IndexError
-   |  |- KeyError
-   |- TypeError
-   |- ValueError
+```diagram
+exceptions
 ```
 
-### `BaseException`
+### Tabela de exceções mais cobradas no PCEP-30-02
 
-É a raiz da hierarquia de exceções embutidas.
+| Exceção | Superclasse direta | Quando ocorre | Exemplo rápido |
+|---|---|---|---|
+| `SystemExit` | `BaseException` | Encerramento intencional (`sys.exit()`) | Não capturada por `except Exception` |
+| `KeyboardInterrupt` | `BaseException` | Interrupção do usuário (`Ctrl+C`) | Não capturada por `except Exception` |
+| `ZeroDivisionError` | `ArithmeticError` | Divisão ou módulo por zero | `10 / 0`, `10 // 0`, `10 % 0` |
+| `IndexError` | `LookupError` | Índice fora da faixa em sequência | `[1, 2][5]` |
+| `KeyError` | `LookupError` | Chave inexistente em `dict` | `{"a": 1}["b"]` |
+| `TypeError` | `Exception` | Operação/argumento de **tipo** incompatível | `"2" + 2`, `len(10)`, `f(1, 2)` errado |
+| `ValueError` | `Exception` | Tipo aceitável, mas **conteúdo/valor** inválido | `int("abc")`, `range(0, 5, 0)`, `[1].remove(9)` |
+| `NameError` | `Exception` | Nome não definido no escopo | `print(nao_existe)` |
+| `AttributeError` | `Exception` | Atributo/método inexistente no objeto | `(1, 2).append(3)` |
+| `RecursionError` | `RuntimeError` | Recursão excede limite da pilha | Recursão sem caso base |
+| `SyntaxError` | `Exception` | Erro de gramática (antes da execução) | `if x > 0` (sem `:`), `def f(a=1, b):` |
 
-Normalmente, você não captura `BaseException` em código comum, porque isso também intercepta eventos como encerramento do programa e interrupção por teclado.
+> **Resumo mental rápido:** `TypeError` = tipo errado; `ValueError` = tipo certo, valor inválido; `IndexError` = índice inválido; `KeyError` = chave ausente; `AttributeError` = método não existe nesse tipo (ex.: `.append()` em tupla).
 
-### `Exception`
+### Exceções abstratas (`ArithmeticError` e `LookupError`)
 
-É a base da maioria das exceções de aplicação e de runtime comum.
+No exame, "abstract exceptions" refere-se a classes-base que agrupam famílias de erro:
 
-Em código geral, quando você vê:
+- `ArithmeticError` agrupa `ZeroDivisionError` (e `OverflowError`, `FloatingPointError`);
+- `LookupError` agrupa `IndexError` e `KeyError`.
 
-```python
-except Exception:
-    ...
-```
-
-está capturando a maioria dos erros usuais, mas não todos os eventos especiais.
-
-### `SystemExit`
-
-Sinaliza término intencional do interpretador.
-
-### `KeyboardInterrupt`
-
-Ocorre quando o usuário interrompe a execução, por exemplo com `Ctrl+C`.
-
-### Exceções abstratas
-
-No contexto do exame, "abstract exceptions" significa classes-base mais genéricas que agrupam famílias de erro.
-
-Exemplos:
-
-- `ArithmeticError`
-- `LookupError`
-
-Elas representam categorias, não apenas erros concretos específicos.
-
-### `ArithmeticError`
-
-Base para erros aritméticos.
-
-Exemplo comum relacionado:
-
-- `ZeroDivisionError`
-
-### `LookupError`
-
-Base para erros de busca/acesso em coleções.
-
-Subclasses cobradas:
-
-- `IndexError`
-- `KeyError`
-
-### `IndexError`
-
-Acontece ao acessar índice inválido em sequência.
-
-```python
-numbers = [10, 20]
-print(numbers[5])
-```
-
-### `KeyError`
-
-Acontece ao acessar chave inexistente em dicionário.
-
-```python
-data = {"name": "Ana"}
-print(data["age"])
-```
-
-### `TypeError`
-
-Ocorre quando a operação é aplicada a tipo inadequado.
-
-```python
-"2" + 2
-```
-
-ou:
-
-```python
-len(10)
-```
-
-### `ValueError`
-
-O tipo está correto em tese, mas o valor em si é inválido.
-
-```python
-int("abc")
-```
-
-Resumo mental útil:
-
-- `TypeError`: tipo inadequado;
-- `ValueError`: tipo aceitável, conteúdo inválido;
-- `IndexError`: índice inválido;
-- `KeyError`: chave inexistente.
+Como `IndexError` herda de `LookupError`, um ramo `except LookupError:` captura tanto `IndexError` quanto `KeyError`.
 
 ## 4.4 Fundamentos do tratamento de exceções
 
@@ -453,31 +324,32 @@ Uso responsável:
 - é útil em fronteiras de aplicação;
 - não substitui tratamento específico quando você conhece os erros esperados.
 
-### Ordenação dos ramos `except`
+### Ordenação dos ramos `except`, tupla de exceções e `except:` padrão
 
-Exceções mais específicas devem vir antes das mais genéricas.
+Regras cobradas diretamente no PCEP-30-02:
 
-Correto:
-
-```python
-try:
-    ...
-except ValueError:
-    ...
-except Exception:
-    ...
-```
-
-Problema conceitual:
+1. **Apenas o primeiro `except` compatível executa** — coloque sempre as exceções **filhas antes das mães** (`ZeroDivisionError` antes de `ArithmeticError`; `IndexError` antes de `LookupError`; `ValueError` antes de `Exception`).
+2. **Múltiplas exceções num único ramo** usam **tupla com parênteses**: `except (ValueError, TypeError):`.
+3. **Ramo `except:` sem tipo (*bare/default except*)** captura qualquer exceção (inclusive `BaseException`) e **precisa ser obrigatoriamente o último ramo** — colocá-lo antes de qualquer outro `except` levanta **`SyntaxError`!**
 
 ```python
 try:
-    ...
-except Exception:
-    ...
-except ValueError:
-    ...
+    x = int("abc")
+except (ValueError, TypeError):
+    print("valor ou tipo inválido")
+except LookupError:
+    print("erro de acesso")
+except:
+    print("fallback padrão — sempre por último!")
 ```
+
+> **Erro clássico:** colocar `except:` antes de `except ValueError:` gera `SyntaxError` antes mesmo de o código executar. Já colocar `except LookupError:` antes de `except IndexError:` não dá erro de sintaxe, mas torna `except IndexError:` **inalcançável** (código morto).
+
+### Visão rápida de `else`, `finally` e `raise`
+
+- `else:` em `try` executa **somente se nenhuma exceção ocorreu** no `try`.
+- `finally:` executa **sempre** (com ou sem exceção).
+- `raise ValueError("msg")` dispara uma exceção manualmente (e `raise` sozinho dentro de um `except` relança a exceção atual).
 
 O ramo `ValueError` fica sem utilidade prática, porque `Exception` já intercepta antes.
 
@@ -523,17 +395,18 @@ Aqui, a função de fronteira com o usuário toma a decisão de tratamento.
 
 ## Pegadinhas de prova
 
-- função sem `return` devolve `None`.
-- `return` encerra a função imediatamente.
-- função com `yield` retorna gerador, não lista pronta.
-- argumentos posicionais devem vir antes dos nomeados.
-- default mutável é reutilizado entre chamadas.
-- ler global é diferente de reatribuir global.
-- `global` só é necessário para reatribuição do nome global.
-- `except Exception` não captura `SystemExit` nem `KeyboardInterrupt`.
-- `IndexError` e `KeyError` pertencem à família `LookupError`.
-- `TypeError` não é a mesma coisa que `ValueError`.
-- ordem dos `except` importa.
+- Função sem `return` ou com `return` vazio devolve `None`; `return a, b` devolve `tuple`.
+- Função com `yield` devolve gerador preguiçoso; depois de consumido uma vez, fica exaurido (`next()` levanta `StopIteration`).
+- Chamar função antes do `def` gera `NameError`; número errado de argumentos ou duplicado (`f(1, a=2)`) gera `TypeError`.
+- Argumentos posicionais devem vir antes dos nomeados; na assinatura, parâmetros com default devem vir depois dos obrigatórios (`SyntaxError` caso contrário).
+- Default mutável (`bucket=[]`) é criado **uma vez** na definição e compartilhado entre chamadas.
+- Mutar um parâmetro mutável (`lst.append(1)`) altera o objeto do chamador; reatribuir o parâmetro (`lst = [99]`) cria só um binding local.
+- Ler global dentro de uma função que reatribui o mesmo nome sem `global` levanta **`UnboundLocalError`**.
+- `global` só é necessário para reatribuir (ou criar) um nome global; não é necessário para ler nem para mutar uma lista global.
+- `except Exception` **não** captura `SystemExit` nem `KeyboardInterrupt` (ambas herdam direto de `BaseException`).
+- `IndexError` e `KeyError` herdam de `LookupError`; `ZeroDivisionError` herda de `ArithmeticError`.
+- `except:` (sem tipo) precisa ser o **último** ramo — senão gera `SyntaxError`.
+- `except LookupError:` antes de `except IndexError:` captura o `IndexError` primeiro (ordem importa!).
 
 ## Perguntas de revisão
 
@@ -553,22 +426,25 @@ x
 None
 ```
 
+**Por quê:** `f()` imprime `"x"` e termina sem `return`, devolvendo `None`. O `print()` externo então imprime esse `None`.
+
 ### 2. O que é impresso?
 
 ```python
-def power(base, exponent=2):
-    return base ** exponent
+def calc(a, b=2):
+    return a + b, a * b
 
-print(power(3))
-print(power(3, 3))
+res = calc(3)
+print(res, type(res).__name__)
 ```
 
 Resposta:
 
 ```text
-9
-27
+(5, 6) tuple
 ```
+
+**Por quê:** `b` usa o default `2`, e `return a + b, a * b` empacota os dois valores em uma `tuple`.
 
 ### 3. O que é impresso?
 
@@ -577,14 +453,17 @@ def gen():
     yield 1
     yield 2
 
-print(list(gen()))
+g = gen()
+print(list(g), list(g))
 ```
 
 Resposta:
 
 ```text
-[1, 2]
+[1, 2] []
 ```
+
+**Por quê:** o primeiro `list(g)` consome todos os itens do gerador. Na segunda chamada, `g` já está exaurido e devolve `[]`.
 
 ### 4. O que é impresso?
 
@@ -604,45 +483,106 @@ Resposta:
 ['a', 'b']
 ```
 
-### 5. Qual exceção é mais adequada?
+**Por quê:** a lista default `[]` é criada uma única vez quando `def` é executado, sendo reutilizada nas chamadas seguintes sem o 2º argumento.
+
+### 5. O que é impresso?
 
 ```python
-int("abc")
+def change(a, b):
+    a.append(3)
+    b = [99]
+
+x = [1, 2]
+y = [1, 2]
+change(x, y)
+print(x, y)
 ```
 
 Resposta:
 
-- `ValueError`
+```text
+[1, 2, 3] [1, 2]
+```
 
-### 6. Qual exceção é mais adequada?
+**Por quê:** `a.append(3)` muta o objeto compartilhado com `x`, enquanto `b = [99]` apenas reatribui o parâmetro local `b`, deixando `y` intacto.
+
+### 6. O que acontece aqui?
 
 ```python
-[1, 2][10]
+x = 10
+def f():
+    print(x)
+    x = 20
+
+f()
 ```
 
 Resposta:
 
-- `IndexError`
+- Levanta `UnboundLocalError`.
 
-### 7. Qual exceção é mais adequada?
+**Por quê:** como existe `x = 20` dentro de `f()`, Python considera `x` uma variável local em toda a função. Ao tentar executar `print(x)` antes da atribuição, `x` ainda não tem valor local.
+
+### 7. O que é impresso?
 
 ```python
-{"name": "Ana"}["age"]
+try:
+    print([1, 2][5])
+except LookupError:
+    print("lookup")
+except IndexError:
+    print("index")
 ```
 
 Resposta:
 
-- `KeyError`
+```text
+lookup
+```
+
+**Por quê:** `IndexError` é subclasse de `LookupError`. Como o Python testa os `except` de cima para baixo e para no primeiro compatível, `LookupError` captura o erro e `IndexError` nunca é alcançado.
+
+### 8. O que acontece aqui?
+
+```python
+try:
+    1 / 0
+except:
+    print("default")
+except ZeroDivisionError:
+    print("zero")
+```
+
+Resposta:
+
+- Levanta `SyntaxError` antes de executar.
+
+**Por quê:** o ramo `except:` sem tipo (default) precisa ser obrigatoriamente o último da estrutura `try-except`.
+
+### 9. Qual exceção ocorre em cada expressão?
+
+```python
+int("abc")         # A
+"2" + 2            # B
+{"name": "Ana"}["age"]  # C
+(1, 2).append(3)   # D
+```
+
+Resposta:
+
+- **A:** `ValueError` (tipo `str` é válido, mas `"abc"` não representa inteiro).
+- **B:** `TypeError` (não é possível somar `str` com `int`).
+- **C:** `KeyError` (chave `"age"` não existe no dicionário).
+- **D:** `AttributeError` (`tuple` não possui método `.append()`).
 
 ## Checklist final
 
-- Sei definir e chamar funções com `def`.
-- Sei a diferença entre `return`, `yield` e retorno implícito `None`.
-- Sei explicar recursão, caso base e passo recursivo.
-- Sei diferenciar parâmetros e argumentos.
-- Sei usar argumentos posicionais, nomeados e mistos.
-- Sei como funcionam valores padrão e por que default mutável é perigoso.
-- Entendo escopo local, global, shadowing e uso de `global`.
-- Sei localizar `TypeError`, `ValueError`, `IndexError` e `KeyError` na hierarquia.
-- Sei quando usar `try-except` específico e quando faz sentido capturar `Exception`.
-- Sei que a exceção propaga até encontrar um handler ou encerrar o programa.
+- Sei definir, chamar funções e prever retorno implícito `None`, `return` vazio e retorno de tupla (`return a, b`).
+- Entendo geradores (`yield`, `next()`, `StopIteration` e exaustão) e sei rastrear recursão com caso base.
+- Sei regras de parâmetros posicionais, nomeados, valores padrão (`SyntaxError` fora de ordem) e default mutável.
+- Sei diferenciar mutação in-place de argumento (`lst.append`) de reatribuição local (`lst = [...]`).
+- Entendo escopo local/global, shadowing, `UnboundLocalError` e quando `global` é necessário.
+- Sei a hierarquia completa de exceções do PCEP (`BaseException`, `Exception`, `ArithmeticError`, `LookupError`, etc.).
+- Sei distinguir `TypeError`, `ValueError`, `IndexError`, `KeyError`, `AttributeError`, `NameError` e `SyntaxError`.
+- Sei a regra de ordem dos `except` (específicos antes de genéricos, tupla de exceções e `except:` sempre por último).
+- Sei como exceções propagam entre funções até encontrar um handler compatível.

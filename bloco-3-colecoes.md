@@ -2,13 +2,20 @@
 
 ## Escopo do bloco
 
-Este bloco é onde muita gente acerta a teoria geral e erra no detalhe operacional. O exame costuma explorar:
+Este bloco é onde muita gente acerta a teoria geral e erra no detalhe operacional — **peso no exame PCEP-30-02: 25% (~7–8 de 30 questões)**. O exame costuma explorar:
 
 - mutabilidade vs imutabilidade;
-- indexação e slicing;
-- aliasing vs cópia real;
-- comportamento de métodos que mutam a coleção;
+- indexação e slicing (incluindo passo negativo);
+- aliasing vs cópia rasa;
+- comportamento de métodos que mutam a coleção (e retornam `None`);
 - diferença entre iterar por lista, tupla, dicionário e string.
+
+| Coleção | Sintaxe | Ordenada? | Mutável? | Duplicatas? | Acesso por | `in` verifica |
+|---|---|---|---|---|---|---|
+| `list` | `[1, 2]` | Sim | **Sim** | Sim | Índice (`0..n-1`) | Elemento |
+| `tuple` | `(1, 2)` / `1, 2` | Sim | Não | Sim | Índice (`0..n-1`) | Elemento |
+| `dict` | `{"a": 1}` | Sim (inserção) | **Sim** | Chaves únicas | Chave imutável | **Chave** |
+| `str` | `"abc"` | Sim | Não | Sim | Índice (`0..n-1`) | **Substring** |
 
 Objetivos cobertos:
 
@@ -79,18 +86,16 @@ Exemplos:
 ```python
 numbers = [10, 20, 30, 40, 50]
 
-numbers[1:4]   # [20, 30, 40]
-numbers[:3]    # [10, 20, 30]
-numbers[2:]    # [30, 40, 50]
-numbers[::2]   # [10, 30, 50]
-numbers[::-1]  # [50, 40, 30, 20, 10]
+numbers[1:4]     # [20, 30, 40]
+numbers[:3]      # [10, 20, 30]
+numbers[2:]      # [30, 40, 50]
+numbers[::2]     # [10, 30, 50]
+numbers[::-1]    # [50, 40, 30, 20, 10]
+numbers[4:1:-1]  # [50, 40, 30] (começa no índice 4, anda para trás, exclui índice 1)
+numbers[1:4:-1]  # [] (passo negativo com start < stop resulta em lista vazia!)
 ```
 
-Pontos críticos:
-
-- o limite final `stop` é excluído;
-- slicing cria uma nova lista;
-- slicing fora da faixa não levanta erro, apenas ajusta os limites.
+> **Pegadinha:** o limite final `stop` é excluído; slicing **sempre cria uma nova lista** e **nunca levanta `IndexError`** mesmo com índices fora da faixa (`numbers[10:20] == []`). Com passo negativo, `start` precisa ser maior que `stop` para retornar elementos.
 
 ### `len()`
 
@@ -103,35 +108,36 @@ len(numbers)   # 3
 
 ### Métodos de lista
 
-#### `append()`
+#### `append()` vs `extend()` e operadores `+` / `*`
 
-Adiciona no final.
+`append(x)` adiciona **um único elemento** ao final (mesmo que `x` seja outra lista). `extend(iterable)` desempacota os elementos no final:
 
 ```python
-numbers = [1, 2]
-numbers.append(3)
+a = [1, 2]
+a.append([3, 4])   # [1, 2, [3, 4]] -> len == 3
+
+b = [1, 2]
+b.extend([3, 4])   # [1, 2, 3, 4]   -> len == 4
 ```
 
-Resultado:
+Operadores `+` e `*` criam **nova lista**:
 
 ```python
-[1, 2, 3]
+[1, 2] + [3, 4]   # [1, 2, 3, 4]
+[0] * 3           # [0, 0, 0]
 ```
 
 #### `insert()`
 
-Insere em uma posição específica.
+Insere **antes** do índice informado:
 
 ```python
 numbers = [1, 3]
-numbers.insert(1, 2)
+numbers.insert(1, 2)    # [1, 2, 3]
+numbers.insert(-1, 99)  # [1, 2, 99, 3] -> atenção: entra ANTES do último!
 ```
 
-Resultado:
-
-```python
-[1, 2, 3]
-```
+> **Pegadinha:** `lst.insert(-1, x)` **não** insere no final — insere antes do último elemento. Índices muito grandes apenas colocam no final (sem `IndexError`).
 
 #### `index()`
 
@@ -142,67 +148,38 @@ letters = ["a", "b", "c", "b"]
 letters.index("b")   # 1
 ```
 
-Pegadinha:
-
-- se o valor não existir, levanta `ValueError`.
+> **Pegadinha:** se o valor não existir, `index()` levanta `ValueError`.
 
 #### `remove()`
 
-Remove pelo valor.
+Remove apenas a **primeira** ocorrência pelo valor (e levanta `ValueError` se não existir):
 
 ```python
-letters = ["a", "b", "c"]
-letters.remove("b")
-```
-
-Resultado:
-
-```python
-["a", "c"]
+letters = ["a", "b", "c", "b"]
+letters.remove("b")   # ["a", "c", "b"]
 ```
 
 #### `pop()`
 
-Remove e retorna um item, normalmente o último se nenhum índice for passado.
+Remove e **retorna** o item no índice informado (padrão: último elemento `-1`; índice inválido gera `IndexError`):
 
 ```python
 numbers = [10, 20, 30]
-last = numbers.pop()   # 30
+last = numbers.pop()     # 30 -> numbers vira [10, 20]
+first = numbers.pop(0)   # 10 -> numbers vira [20]
 ```
 
-#### `sort()`
+#### `sort()` e `reverse()`
 
-Ordena a própria lista.
+Ordenam/invertem a **própria lista** e retornam `None`:
 
 ```python
 numbers = [3, 1, 2]
-numbers.sort()
+ret = numbers.sort(reverse=True)   # numbers == [3, 2, 1], ret is None
+numbers.reverse()                  # numbers == [1, 2, 3]
 ```
 
-Resultado:
-
-```python
-[1, 2, 3]
-```
-
-Pegadinha importante:
-
-- `sort()` altera a lista e retorna `None`.
-
-#### `reverse()`
-
-Inverte a ordem da própria lista.
-
-```python
-numbers = [1, 2, 3]
-numbers.reverse()
-```
-
-Resultado:
-
-```python
-[3, 2, 1]
-```
+> **Pegadinha:** `sort()` e `reverse()` sempre retornam `None` — escrever `x = nums.sort()` faz `x` virar `None`! Além disso, ordenar tipos incompatíveis (ex.: `[1, "a"].sort()`) levanta `TypeError`.
 
 #### `count()`
 
@@ -213,51 +190,48 @@ letters = ["a", "b", "a"]
 letters.count("a")   # 2
 ```
 
+### Tabela-resumo: mutação in-place (`None`) vs retorno de valor
+
+| Operação | Muta a lista original? | O que retorna? | Erro comum |
+|---|---|---|---|
+| `lst.append(x)` | **Sim** | `None` | `x = lst.append(1)` → `x` vira `None` |
+| `lst.extend(it)` | **Sim** | `None` | Confundir com `append()` |
+| `lst.insert(i, x)` | **Sim** | `None` | `insert(-1, x)` entra antes do último |
+| `lst.remove(x)` | **Sim** | `None` | `ValueError` se `x` não existir |
+| `lst.sort()` / `lst.reverse()` | **Sim** | `None` | `TypeError` com tipos mistos |
+| `lst.pop(i)` | **Sim** | **Elemento removido** | `IndexError` em lista vazia / índice inválido |
+| `sorted(lst)` | Não | **Nova lista** | Não altera `lst` |
+| `lst[:]` / `lst.copy()` | Não | **Nova lista (cópia rasa)** | Itens mutáveis internos seguem compartilhados |
+
 ### Funções `len()` e `sorted()`
 
-`len()` já foi coberta. `sorted()` é diferente de `sort()`.
+`len()` retorna o tamanho; `sorted()` devolve uma **nova lista** ordenada sem alterar a original (e aceita `reverse=True`):
 
 ```python
 numbers = [3, 1, 2]
-ordered = sorted(numbers)
+ordered = sorted(numbers)               # [1, 2, 3]; numbers segue [3, 1, 2]
+desc = sorted(numbers, reverse=True)    # [3, 2, 1]
 ```
 
-Resultado:
+### Instrução `del` e troca de variáveis (*swap*)
 
-- `ordered` recebe `[1, 2, 3]`;
-- `numbers` permanece `[3, 1, 2]`.
-
-Resumo:
-
-- `list.sort()` muta;
-- `sorted(list)` devolve nova lista.
-
-### Instrução `del`
-
-`del` remove por índice ou slice.
+`del` remove por índice, por fatia ou apaga o próprio nome da variável:
 
 ```python
 numbers = [10, 20, 30, 40]
-del numbers[1]
+del numbers[1]     # [10, 30, 40]
+del numbers[1:3]   # [10]
+del numbers[:]     # [] (esvazia a lista IN-PLACE, mantendo o objeto)
+del numbers        # remove a variável -> usar numbers depois gera NameError
 ```
 
-Resultado:
+> **Pegadinha:** `del a[:]` limpa a lista existente (aliases como `b = a` também ficam vazios `[]`). Já `del a` apenas apaga o nome `a` (se `b = a` existia, `b` continua apontando para a lista intacta!).
+
+Troca de valores sem variável auxiliar (usa empacotamento/desempacotamento de tupla):
 
 ```python
-[10, 30, 40]
-```
-
-Também funciona com fatias:
-
-```python
-numbers = [10, 20, 30, 40]
-del numbers[1:3]
-```
-
-Resultado:
-
-```python
-[10, 40]
+a, b = 1, 2
+a, b = b, a   # a == 2, b == 1
 ```
 
 ### Iterando listas com `for`
@@ -313,42 +287,27 @@ evens = [n for n in range(10) if n % 2 == 0]
 
 ### Cópia, alias e cloning
 
-Pegadinha central de Python básico:
+```diagram
+aliasing
+```
+
+> **Pegadinha:** `b = a` **não** copia a lista; ambos os nomes apontam para o **mesmo objeto na memória**.
 
 ```python
 a = [1, 2, 3]
 b = a
-```
-
-Aqui, `a` e `b` referenciam a mesma lista.
-
-```python
 b.append(4)
 print(a)  # [1, 2, 3, 4]
 ```
 
-Para copiar a lista:
+Para criar uma **cópia rasa** (nova lista externa):
 
 ```python
 a = [1, 2, 3]
-b = a[:]
+b = a[:]        # ou list(a) ou a.copy()
 ```
 
-ou:
-
-```python
-b = list(a)
-```
-
-ou:
-
-```python
-b = a.copy()
-```
-
-Isso cria cópia rasa.
-
-Ponto importante para alguém pleno:
+Ponto importante:
 
 - cópia rasa duplica a lista externa;
 - objetos internos continuam compartilhados se forem mutáveis.
@@ -362,31 +321,23 @@ matrix = [
     [1, 2, 3],
     [4, 5, 6],
 ]
-```
-
-Acesso:
-
-```python
 matrix[0][1]   # 2
 matrix[1][2]   # 6
 ```
 
-Pegadinha clássica:
+```diagram
+matrix-alias
+```
+
+> **Pegadinha clássica:** `[[0] * 3] * 2` repete a **referência** da mesma linha interna duas vezes — alterar `matrix[0][1]` altera todas as linhas!
 
 ```python
 matrix = [[0] * 3] * 2
 matrix[0][1] = 9
+print(matrix)   # [[0, 9, 0], [0, 9, 0]]
 ```
 
-Resultado:
-
-```python
-[[0, 9, 0], [0, 9, 0]]
-```
-
-Isso acontece porque as linhas internas são a mesma lista repetida por referência.
-
-Forma segura:
+Forma segura (cria uma nova lista para cada linha):
 
 ```python
 matrix = [[0 for _ in range(3)] for _ in range(2)]
@@ -430,26 +381,28 @@ Tupla é uma coleção:
 point = (10, 20)
 ```
 
-### Construção
+### Construção, sintaxe sem parênteses e unpacking
+
+O que realmente cria uma tupla é a **vírgula**, não os parênteses:
 
 ```python
 empty_tuple = ()
 colors = ("red", "green", "blue")
+without_parens = 1, 2, 3   # (1, 2, 3) -> tupla!
+single_a = (1,)            # tupla de 1 elemento
+single_b = 1,              # também é tupla de 1 elemento!
 ```
 
-Tupla de um único elemento exige vírgula:
+> **Pegadinha:** `t = (1)` é apenas `int` (os parênteses são só agrupamento matemático). Para 1 elemento, a vírgula é obrigatória: `(1,)` ou `1,`.
+
+Operadores `+`, `*` e desempacotamento (*unpacking*):
 
 ```python
-t = (1,)
+(1, 2) + (3,)   # (1, 2, 3)
+(1, 2) * 2      # (1, 2, 1, 2)
+
+x, y, z = (10, 20, 30)   # x=10, y=20, z=30
 ```
-
-Pegadinha:
-
-```python
-t = (1)
-```
-
-Isso é apenas um `int`, não uma tupla.
 
 ### Indexação e slicing
 
@@ -463,54 +416,29 @@ colors[1:]   # ("green", "blue")
 
 ### Imutabilidade
 
-Não é possível alterar um elemento diretamente.
+Não é possível alterar nem apagar um elemento individual:
 
 ```python
 colors = ("red", "green", "blue")
-colors[0] = "black"
+colors[0] = "black"   # TypeError
+del colors[0]         # TypeError
+del colors            # VÁLIDO: apaga a variável inteira
 ```
-
-Isso levanta `TypeError`.
-
-### Tuplas vs listas
-
-Semelhanças:
-
-- ambas são ordenadas;
-- ambas aceitam indexação e slicing;
-- ambas podem conter tipos mistos;
-- ambas podem ser iteradas com `for`.
-
-Diferenças:
-
-- lista é mutável;
-- tupla é imutável;
-- lista usa `[]`;
-- tupla usa `()`.
 
 ### Listas dentro de tuplas e tuplas dentro de listas
 
 ```python
+# Tupla contendo uma lista mutável:
 data = ([1, 2], (3, 4))
+data[0].append(99)   # VÁLIDO! Resultado: ([1, 2, 99], (3, 4))
+
+# Lista contendo tuplas imutáveis (muito comum para coordenadas/registros):
+points = [(0, 0), (1, 2)]
+points.append((3, 4))   # VÁLIDO (muta a lista externa)
+# points[0][0] = 9      # TypeError (a tupla interna é imutável)
 ```
 
-Ponto sutil:
-
-- a tupla é imutável;
-- mas um elemento mutável dentro dela ainda pode ser alterado.
-
-Exemplo:
-
-```python
-data = ([1, 2], (3, 4))
-data[0].append(99)
-```
-
-Resultado:
-
-```python
-([1, 2, 99], (3, 4))
-```
+> **Pegadinha:** a imutabilidade da tupla protege apenas as **referências** guardadas nela — se um dos elementos for uma `list` ou `dict`, esse objeto interno ainda pode ser mutado.
 
 ## 3.3 Coletar e processar dados com dicionários
 
@@ -533,39 +461,44 @@ empty = {}
 person = {"name": "Bruno", "city": "Recife"}
 ```
 
-### Indexação por chave
+### Regras de chaves (imutabilidade e unicidade)
+
+Desde o Python 3.7, dicionários preservam a **ordem de inserção**. Regras cruciais sobre chaves:
+
+- chaves precisam ser **imutáveis / hashable** (`str`, `int`, `float`, `bool`, `tuple` só de imutáveis);
+- listas e dicionários **não** podem ser chaves (`TypeError: unhashable type`);
+- chaves repetidas no literal mantêm apenas o **último valor**;
+- `1` e `True` têm o mesmo valor/hash (`{1: "a", True: "b"}` resulta em `{1: "b"}`, com `len == 1`!).
+
+```python
+d = {"a": 1, "a": 2}     # {"a": 2}
+len({1: "a", True: "b"}) # 1 -> True sobrescreve a chave 1!
+# {[1, 2]: "x"}          # TypeError: unhashable type: 'list'
+```
+
+### Indexação por chave e `get()`
 
 ```python
 person = {"name": "Bruno", "city": "Recife"}
-person["name"]   # "Bruno"
+person["name"]              # "Bruno"
+person.get("age")           # None (não levanta erro)
+person.get("age", 0)        # 0 (valor padrão)
 ```
 
-Pegadinha:
+> **Pegadinha:** acessar chave inexistente com `[]` levanta `KeyError`. Já `dict.get(chave, padrao)` devolve `None` (ou o padrão) sem erro.
 
-- acessar chave inexistente com `[]` levanta `KeyError`.
-
-### Adicionar e atualizar chaves
+### Adicionar, atualizar e remover chaves
 
 ```python
 person = {"name": "Bruno"}
 person["city"] = "Recife"
-person["name"] = "Carlos"
-```
+person.update({"name": "Carlos", "age": 30})   # atualiza/insere várias chaves
+len(person)                                     # 3
 
-### Remover chaves
-
-Com `del`:
-
-```python
-person = {"name": "Bruno", "city": "Recife"}
-del person["city"]
-```
-
-Com `pop()`:
-
-```python
-person = {"name": "Bruno", "city": "Recife"}
-city = person.pop("city")
+del person["city"]             # remove chave (KeyError se não existir)
+age = person.pop("age")        # remove e retorna o valor (30)
+last_pair = person.popitem()   # remove e retorna último par (chave, valor)
+person.clear()                 # esvazia o dicionário -> {}
 ```
 
 ### Iterando por dicionários
@@ -693,112 +626,102 @@ linha 2
 linha 3"""
 ```
 
-### Funções e métodos básicos de string
+### Comprimento (`len()`), escapes, `in` e comparação lexicográfica
 
-#### `len()`
-
-```python
-len("Python")   # 6
-```
-
-#### `lower()` e `upper()`
+> **Pegadinha clássica do PCEP (`len()` com escape e multilinha):** cada sequência de escape (`\n`, `\t`, `\\`, `\"`) conta como **apenas 1 caractere**, e cada quebra de linha dentro de `"""..."""` também conta como **1 caractere** (`\n`).
 
 ```python
-"PyThOn".lower()   # "python"
-"PyThOn".upper()   # "PYTHON"
+len("Python")    # 6
+len("\n")        # 1 (não 2!)
+len("\\")        # 1 (barra invertida literal)
+len("""a
+b""")            # 3 ('a', '\n', 'b')
 ```
 
-#### `strip()`
-
-Remove espaços nas pontas.
+Pertinência de substring (`in` / `not in`):
 
 ```python
-"  hello  ".strip()   # "hello"
+"th" in "Python"      # True
+"py" in "Python"      # False (case-sensitive!)
+"" in "Python"        # True (string vazia está em qualquer string)
 ```
 
-#### `find()`
+Comparação lexicográfica (baseada no código Unicode / ASCII — `ord()` e `chr()`):
 
-Retorna o índice da primeira ocorrência ou `-1` se não encontrar.
+- dígitos (`'0'..'9'`, 48–57) < maiúsculas (`'A'..'Z'`, 65–90) < minúsculas (`'a'..'z'`, 97–122).
 
 ```python
-"banana".find("na")   # 2
+"a" > "Z"     # True  (ord('a') == 97 > ord('Z') == 90)
+"10" < "2"    # True  (compara caractere a caractere: '1' < '2')
+ord("A")      # 65
+chr(65)       # "A"
 ```
 
-#### `replace()`
+### Métodos básicos de string
 
-```python
-"banana".replace("na", "NA")   # "baNANA"
-```
+> **Lembrete:** strings são imutáveis — **todos** os métodos de string devolvem uma **nova** string sem alterar a original.
 
-#### `split()`
-
-```python
-"a,b,c".split(",")   # ["a", "b", "c"]
-```
-
-#### `join()`
-
-```python
-"-".join(["2026", "05", "04"])   # "2026-05-04"
-```
-
-#### `count()`
-
-```python
-"banana".count("a")   # 3
-```
-
-#### `startswith()` e `endswith()`
-
-```python
-"python".startswith("py")   # True
-"python".endswith("on")     # True
-```
+| Método | Comportamento | Exemplo → Resultado |
+|---|---|---|
+| `lower()` / `upper()` | Converte caixa | `"Py".lower()` → `"py"` |
+| `strip()` | Remove espaços/quebras nas pontas | `" hi \n".strip()` → `"hi"` |
+| `find(sub)` | Índice da 1ª ocorrência ou **`-1`** | `"banana".find("x")` → `-1` |
+| `index(sub)` | Igual a `find()`, mas levanta **`ValueError`** | `"banana".index("x")` → `ValueError` |
+| `replace(a, b)` | Substitui todas as ocorrências | `"banana".replace("na", "NA")` → `"baNANA"` |
+| `split()` *(sem arg)* | Quebra em qualquer sequência de espaços | `"a  b\tc".split()` → `["a", "b", "c"]` |
+| `split(" ")` *(com arg)* | Quebra em cada espaço literal | `"a  b".split(" ")` → `["a", "", "b"]` |
+| `sep.join(iter)` | Une strings de um iterável | `"-".join(["a", "b"])` → `"a-b"` |
+| `count(sub)` | Conta ocorrências não sobrepostas | `"banana".count("a")` → `3` |
+| `startswith()` / `endswith()` | Testa prefixo / sufixo | `"python".startswith("py")` → `True` |
 
 ## Pegadinhas de prova
 
-- `list.sort()` retorna `None`.
-- `sorted(list)` retorna nova lista.
-- `remove()` remove por valor; `del` e `pop()` removem por índice ou chave.
-- `index()` levanta `ValueError` se o item não existir.
-- slicing exclui o limite final.
-- atribuir `b = a` não copia lista; cria alias.
-- cópia rasa não duplica estruturas internas mutáveis.
-- `[[0] * 3] * 2` compartilha linhas.
-- `(1)` não é tupla; `(1,)` é tupla.
-- `in` em dicionário verifica chaves, não valores.
-- strings e tuplas são imutáveis.
-- métodos de string retornam nova string; não alteram a original.
+- `list.sort()`, `reverse()`, `append()`, `extend()`, `insert()`, `remove()` mutam a lista e retornam **`None`**.
+- `sorted(list)` e `list[:]` retornam **nova lista** sem alterar a original.
+- `remove()` remove a 1ª ocorrência por valor (`ValueError` se faltar); `del` e `pop()` removem por índice/chave (`pop()` retorna o item).
+- `lst.insert(-1, x)` insere **antes** do último elemento, não no final.
+- `del a[:]` limpa a lista in-place (afeta aliases); `del a` apaga apenas o nome `a`.
+- Slicing exclui `stop`, nunca levanta `IndexError`, e com passo negativo precisa `start > stop` (`a[1:4:-1] == []`).
+- `b = a` cria alias (mesmo objeto); `a[:]` / `a.copy()` faz cópia rasa; `[[0] * 3] * 2` compartilha a mesma linha interna.
+- `(1)` é `int`; `(1,)` ou `1,` é tupla — a vírgula cria a tupla.
+- Tupla é imutável, mas um objeto mutável dentro dela (`([1],)`) ainda pode ser modificado.
+- Em `dict`: chaves devem ser imutáveis/hashable (lista dá `TypeError`), `1` e `True` colidem, `in` testa **chaves**, `[]` levanta `KeyError` e `get()` devolve `None`/padrão.
+- Em `str`: `len("\n") == 1`, `len("""a\nb""") == 3`, `"10" < "2"` é `True`, `find()` retorna `-1` e `index()` levanta `ValueError`.
+- Métodos de string nunca alteram a string original.
 
 ## Perguntas de revisão
 
 ### 1. O que é impresso?
 
 ```python
-numbers = [10, 20, 30, 40]
-print(numbers[1:3])
+numbers = [10, 20, 30, 40, 50]
+print(numbers[1:3], numbers[1:4:-1])
 ```
 
 Resposta:
 
 ```text
-[20, 30]
+[20, 30] []
 ```
+
+**Por quê:** `numbers[1:3]` pega índices `1` e `2` (exclui `3`). Já `numbers[1:4:-1]` anda para trás (`step = -1`) partindo de `1` em direção a `4`, o que nunca alcança `4` e resulta em `[]` sem erro.
 
 ### 2. O que é impresso?
 
 ```python
 a = [1, 2]
 b = a
-b.append(3)
-print(a)
+del a[:]
+print(b)
 ```
 
 Resposta:
 
 ```text
-[1, 2, 3]
+[]
 ```
+
+**Por quê:** `a` e `b` apontam para a **mesma lista**. `del a[:]` esvazia essa lista in-place, logo `b` também fica vazia. (Se fosse `del a`, `b` continuaria `[1, 2]`.)
 
 ### 3. O que é impresso?
 
@@ -814,50 +737,93 @@ Resposta:
 [[0, 9], [0, 9]]
 ```
 
-### 4. Qual é o tipo?
+**Por quê:** `* 2` duplica a **referência** da mesma lista interna `[0, 0]`, não cria duas listas independentes. Alterar `matrix[0][1]` reflete em `matrix[1][1]`.
+
+### 4. O que é impresso?
 
 ```python
-t = (1)
-```
-
-Resposta:
-
-- `int`, não `tuple`.
-
-### 5. O que acontece aqui?
-
-```python
-student = {"name": "Ana"}
-print(student["age"])
-```
-
-Resposta:
-
-- levanta `KeyError`.
-
-### 6. O que é impresso?
-
-```python
-print("a" in {"a": 1, "b": 2})
-print(1 in {"a": 1, "b": 2})
+nums = [3, 1, 2]
+res = nums.sort()
+print(res, nums)
 ```
 
 Resposta:
 
 ```text
-True
-False
+None [1, 2, 3]
 ```
+
+**Por quê:** `list.sort()` ordena a lista in-place e sempre retorna `None`. Para obter uma nova lista ordenada mantendo `nums`, usa-se `sorted(nums)`.
+
+### 5. Qual é o tipo de `t1` e `t2`?
+
+```python
+t1 = (1)
+t2 = 1,
+print(type(t1).__name__, type(t2).__name__)
+```
+
+Resposta:
+
+```text
+int tuple
+```
+
+**Por quê:** parênteses sozinhos em `(1)` são apenas agrupamento (`int`). É a **vírgula** em `1,` (ou `(1,)`) que cria uma tupla de 1 elemento.
+
+### 6. O que é impresso?
+
+```python
+d = {1: "a", True: "b", "x": 10}
+print(len(d), "a" in d, d.get("y", -1))
+```
+
+Resposta:
+
+```text
+2 False -1
+```
+
+**Por quê:** `1 == True` e têm o mesmo hash, então `True: "b"` sobrescreve a chave `1` (`len == 2`); `"a"` é valor, não chave (`in` testa chaves → `False`); `get("y", -1)` devolve `-1` em vez de `KeyError`.
+
+### 7. O que é impresso?
+
+```python
+s = """a\nb"""
+print(len(s), len("\\"), "10" < "2")
+```
+
+Resposta:
+
+```text
+3 1 True
+```
+
+**Por quê:** `\n` e `\\` contam como **1 caractere** cada (`'a'`, `'\n'`, `'b'` → `3`); e `"10" < "2"` compara lexicograficamente o primeiro caractere (`'1' < '2'` → `True`).
+
+### 8. O que é impresso?
+
+```python
+data = ([1, 2], 3)
+data[0].append(4)
+print(data)
+```
+
+Resposta:
+
+```text
+([1, 2, 4], 3)
+```
+
+**Por quê:** a tupla não permite trocar `data[0] = ...`, mas a lista dentro de `data[0]` continua sendo um objeto mutável e aceita `.append(4)`.
 
 ## Checklist final
 
-- Sei criar, indexar e fatiar listas.
-- Sei quando usar `append()`, `insert()`, `remove()`, `pop()`, `sort()` e `index()`.
-- Sei diferenciar `sort()` de `sorted()`.
-- Entendo alias, cópia rasa e o problema de listas aninhadas compartilhadas.
-- Sei criar e acessar matrizes com listas em listas.
-- Sei diferenciar lista e tupla em mutabilidade e sintaxe.
-- Lembro da vírgula obrigatória na tupla de um elemento.
-- Sei criar, acessar, atualizar e iterar dicionários.
-- Sei que `in` em dicionário verifica chaves.
-- Sei criar, fatiar e manipular strings sem esquecer da imutabilidade.
+- Sei comparar `list`, `tuple`, `dict` e `str` em mutabilidade, sintaxe, acesso e operador `in`.
+- Sei prever slicing com índices negativos e passo negativo (inclusive casos que retornam `[]`).
+- Sei distinguir métodos que mutam e retornam `None` (`sort`, `reverse`, `append`, `extend`, `insert`, `remove`) dos que retornam valor (`pop`, `sorted`).
+- Entendo alias (`b = a`), cópia rasa (`a[:]`), `del a[:]` vs `del a` e o bug de `[[0] * 3] * 2`.
+- Sei criar tuplas com e sem parênteses, tupla de 1 elemento (`(1,)`), fazer *unpacking* e sei o comportamento de lista dentro de tupla.
+- Sei as regras de chaves de dicionário (imutabilidade, colisão `1`/`True`), `get()`, `update()`, `pop()`, `popitem()` e iteração com `keys()`/`values()`/`items()`.
+- Sei contar `len()` de strings com escapes (`\n`, `\\`) e aspas triplas.
+- Sei comparar strings lexicograficamente (`"10" < "2"`, `"a" > "Z"`) e diferenciar `find()` de `index()` e `split()` de `split(" ")`.
